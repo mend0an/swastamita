@@ -9,7 +9,7 @@ export const tandaiSuasana = stage => document.querySelectorAll('[data-suasana]'
  * Memasang kontrol dan tombol, lalu mengembalikan fungsi langkah untuk stage.start().
  * col: Colliders. isi(x, z): benar bila titik itu berada di dalam bangunan.
  */
-export function pasangJelajah(stage, places, col, { batas = 470, tinggi = 220, tanpa = [], isi = () => false } = {}) {
+export function pasangJelajah(stage, places, col, { batas = 470, tinggi = 220, tanpa = [], awal = 'sedang', isi = () => false } = {}) {
   const { camera } = stage, el = $('#scene'), names = Object.keys(places), tenang = matchMedia('(prefers-reduced-motion:reduce)').matches;
   document.head.append(Object.assign(document.createElement('style'), { textContent: GAYA })); $('#ui').insertAdjacentHTML('beforeend', '<div id="stik" hidden><i></i></div><div id="bidik"></div><div id="udara"><button id="naik" hidden>Naik</button><button id="turun" hidden>Turun</button><button id="terbang" aria-pressed="false">Terbang</button></div>');
   if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('sentuh');
@@ -50,9 +50,9 @@ export function pasangJelajah(stage, places, col, { batas = 470, tinggi = 220, t
   // ---------- antarmuka ----------
   for (const [i, n] of names.entries()) { const b = document.createElement('button'); b.textContent = places[n].nama; b.dataset.tempat = n; if (i < 9) b.title = `Tombol ${i + 1}`; b.onclick = () => { stop(); ke(n); }; $('#tempat').append(b); }
   const tirai = f => { $('#tirai').classList.add('gelap'); setTimeout(() => { f(); $('#tirai').classList.remove('gelap'); }, 260); }; document.querySelectorAll('[data-suasana]').forEach(b => { b.onclick = () => tirai(() => stage.setPreset(b.dataset.suasana)); });
-  const FX = Object.entries({ shadows: 'Bayangan', ao: 'Ambient occlusion', mirror: 'Refleksi', wet: 'Permukaan basah', lamps: 'Cahaya lampu', fog: 'Kabut', shafts: 'Berkas cahaya', bloom: 'Bloom', tonemap: 'Tone mapping ACES', grading: 'Color grading' }).filter(([k]) => !tanpa.includes(k)), sync = () => document.querySelectorAll('[data-efek]').forEach(i => { i.checked = stage.effects[i.dataset.efek].get(); });
+  const FX = Object.entries({ shadows: 'Bayangan', softShadows: 'Bayangan lembut', contact: 'Bayangan kontak', ao: 'Ambient occlusion', mirror: 'Refleksi', ssr: 'Refleksi layar (SSR)', subsurface: 'Cahaya tembus', rim: 'Cahaya tepi', wet: 'Permukaan basah', lamps: 'Cahaya lampu', fog: 'Kabut', shafts: 'Berkas cahaya', bloom: 'Bloom', tonemap: 'Tone mapping ACES', grading: 'Color grading' }).filter(([k]) => !tanpa.includes(k)), sync = () => document.querySelectorAll('[data-efek]').forEach(i => { i.checked = stage.effects[i.dataset.efek].get(); });
   for (const [k, t] of FX) { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.dataset.efek = k; i.onchange = () => stage.effects[k].set(i.checked); l.append(i, t); $('#efek').append(l); } sync();
-  const lama = stage.onquality; stage.onquality = n => { lama?.(n); $('#mutu').value = stage.auto ? 'auto' : n; sync(); }; $('#mutu').value = stage.auto ? 'auto' : stage.quality; $('#mutu').onchange = e => { stage.auto = e.target.value === 'auto'; stage.setQuality(stage.auto ? 'sedang' : e.target.value); e.target.blur(); };
+  const lama = stage.onquality; stage.onquality = n => { lama?.(n); $('#mutu').value = stage.auto ? 'auto' : n; sync(); }; $('#mutu').value = stage.auto ? 'auto' : stage.quality; $('#mutu').onchange = e => { stage.auto = e.target.value === 'auto'; stage.setQuality(stage.auto ? awal : e.target.value); e.target.blur(); };
   $('#tur').onclick = () => { if (tur) return stop(); stop(); tur = { i: 0, t: 0 }; ke(names[0]); $('#tur').setAttribute('aria-pressed', true); }; $('#sembunyi').onclick = () => document.body.classList.add('bersih'); $('#tampil').onclick = () => document.body.classList.remove('bersih');
   $('#terbang').onclick = gantiFly; for (const [n, v] of [['#naik', 1], ['#turun', -1]]) { $(n).onpointerdown = () => { udara = v; }; for (const x of ['onpointerup', 'onpointercancel', 'onpointerleave']) $(n)[x] = () => { udara = 0; }; }
   return step;

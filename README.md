@@ -10,11 +10,15 @@ Skill untuk Claude Code, Codex, dan Antigravity yang membantu agen mempercantik 
 |---|---|---|
 | ![Blenduk malam](docs/blenduk-malam.jpg) | ![Jalan Letjen Suprapto saat hujan](docs/suprapto-hujan.jpg) | ![Refleksi Stasiun Tawang](docs/polder-senja.jpg) |
 
-Keempat gambar di atas berasal dari contoh [Jelajah Kota Lama Semarang](examples/kota-lama). Dua gambar berikut dari [Jelajah Madinah](examples/madinah), dengan Masjid Nabawi, payung pelataran yang bisa dilipat, dan 2.600 orang.
+Keempat gambar di atas berasal dari contoh [Jelajah Kota Lama Semarang](examples/kota-lama). Gambar berikut dari [Jelajah Madinah](examples/madinah), dengan Masjid Nabawi, payung pelataran yang bisa dilipat, dan 2.600 orang.
 
 | Senja | Malam |
 |---|---|
 | ![Kubah Hijau saat senja](docs/madinah-senja.jpg) | ![Pelataran Masjid Nabawi malam](docs/madinah-malam.jpg) |
+
+Payung pelataran dengan cahaya tembus dan bayangan lembut:
+
+![Payung pelataran Masjid Nabawi pagi hari](docs/madinah-payung.jpg)
 
 ## Pasang
 
@@ -43,7 +47,7 @@ Pemasang mencari agen yang ada, menyalin skill, dan mendaftarkan server MCP. Kon
 
 ## Isi
 
-- **Skill** (`skills/swastamita`): alur kerja, panduan memilih teknik, dan modul Three.js siap pakai: tekstur PBR prosedural, instancing, bayangan, ambient occlusion, kabut, permukaan basah, refleksi, hujan, bloom, ACES, dan color grading.
+- **Skill** (`skills/swastamita`): alur kerja, panduan memilih teknik, dan modul Three.js siap pakai: tekstur PBR prosedural, instancing, bayangan lembut (PCSS), bayangan kontak, ambient occlusion, cahaya tembus dan cahaya tepi, kabut, permukaan basah, refleksi bidang datar dan refleksi layar (SSR), hujan, bloom, ACES, dan color grading.
 - **Server MCP** (`mcp`): `inspect_scene`, `capture_scene`, `measure_scene`, `compare_effect`. Berjalan lokal dengan Chrome tanpa jendela, dan tidak mengirim data ke mana pun.
 - **Contoh** (`examples/kota-lama` dan `examples/madinah`): buka `index.html` langsung di Chrome atau Edge, tanpa server.
 
@@ -60,7 +64,8 @@ Uji grafis membuka Chrome dan memakai GPU, jadi jalankan di komputer dengan akse
 ## Batas
 
 - Hanya Three.js dengan `WebGLRenderer`. WebGPU belum didukung.
-- Belum ada awan volumetrik, SSR, caustics, dan motion blur.
+- Belum ada awan volumetrik, caustics, dan motion blur.
+- SSR hanya memantulkan yang tampak di layar. Cahaya tembus adalah pendekatan satu lapis, bukan simulasi hamburan.
 - Di contoh Kota Lama, denah, jalan, dan sebagian pohon dari OpenStreetMap. Tinggi bangunan, fasad, warna, dan letak lampu sebagian besar perkiraan. Rumah di luar radius 520 m hanya latar.
 - Di contoh Madinah, denah bangunan, jalan, serta letak dan tinggi menara dari OpenStreetMap, dan gunung dari data ketinggian. Tinggi hotel, fasad, letak payung, kubah geser, dan orang adalah perkiraan. Bagian dalam masjid tidak dimodelkan. Bangunan di luar radius 900 m hanya latar.
 

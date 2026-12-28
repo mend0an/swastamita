@@ -27,7 +27,7 @@ async function boot() {
   await say('Membangun 2.100 bangunan'); const ground = buildGround(data, mats, scene), city = buildCity(data, mats, scene); city.col.add(S.pairs(data.water[0])); stage.mirror.hide.push(...ground); blenduk(scene, mats); tawang(scene, mats);
   await say('Menanam pohon dan memasang lampu'); const props = buildProps(stage, data, city, mats); const flood = new THREE.SpotLight(0xffd9a0, 0, 90, .62, .8, 1.2); flood.position.set(-1, 1, 34); flood.target.position.set(-1, 13, -4); scene.add(flood, flood.target); const night = () => { props.night(u.uNight.value); flood.intensity = u.uNight.value > .5 ? 90 * u.uNight.value : 0; tandaiSuasana(stage); }; stage.onpreset = night; night(); buildSuburbs(data, mats, scene); stage.mirror.always = c => c.position.z < -190 || c.position.y > 12;
   Object.assign(stage.views, PLACES);
-  const step = pasangJelajah(stage, PLACES, city.col, { isi: (x, z) => !!city.at(x, z) || inAir(x, z) });
+  const step = pasangJelajah(stage, PLACES, city.col, { tanpa: ['subsurface', 'rim'], isi: (x, z) => !!city.at(x, z) || inAir(x, z) });
   stage.setView(q.get('tempat') in PLACES ? q.get('tempat') : 'blenduk'); if (q.get('suasana') in S.PRESETS) stage.setPreset(q.get('suasana'));
   await say('Menyalakan lampu'); await renderer.compileAsync(scene, camera); stage.render(0); $('#muat').hidden = true; $('#ui').hidden = false; stage.start(step); 
 }

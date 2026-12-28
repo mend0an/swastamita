@@ -1,9 +1,9 @@
 ---
 name: swastamita
-description: Mempercantik scene 3D Three.js/WebGL (game, kota, lanskap, produk, digital twin) dengan teknik rendering yang dipilih sesuai suasana lalu diukur FPS-nya. Gunakan saat pengguna minta scene 3D dibuat lebih realistis, sinematik, bagus, atau tidak seperti kotak polos; saat menyebut PBR, bayangan, ambient occlusion, refleksi, genangan, hujan, kabut, god rays, bloom, tone mapping, atau color grading; atau saat ingin membuat kota 3D dari OpenStreetMap. Use for making Three.js/WebGL scenes look realistic or cinematic, with measured GPU cost. Bukan untuk UI 2D, grafik data, atau render Blender/Unity/Unreal.
+description: Mempercantik scene 3D Three.js/WebGL (game, kota, lanskap, produk, digital twin) dengan teknik rendering yang dipilih sesuai suasana lalu diukur FPS-nya. Gunakan saat pengguna minta scene 3D dibuat lebih realistis, sinematik, bagus, atau tidak seperti kotak polos; saat menyebut PBR, bayangan, contact shadow, soft shadow, ambient occlusion, subsurface, rim light, refleksi, SSR, genangan, hujan, kabut, god rays, bloom, tone mapping, atau color grading; atau saat ingin membuat kota 3D dari OpenStreetMap. Use for making Three.js/WebGL scenes look realistic or cinematic, with measured GPU cost. Bukan untuk UI 2D, grafik data, atau render Blender/Unity/Unreal.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Swastamita

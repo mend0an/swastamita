@@ -30,7 +30,7 @@ if(uStars>0.&&d.y>0.){vec3 q=d*170.,i=floor(q);float h=fract(sin(dot(i,vec3(12.9
     this.dome.frustumCulled = false; this.dome.renderOrder = -10; this.dome.matrixAutoUpdate = false; scene.add(this.dome);
     this.sun = new THREE.DirectionalLight(0xffffff, 1); this.sun.castShadow = true; scene.add(this.sun, this.sun.target);
     const s = this.sun.shadow; s.mapSize.set(shadowSize, shadowSize); s.camera.left = s.camera.bottom = -shadowRange; s.camera.right = s.camera.top = shadowRange; s.camera.near = 1; s.camera.far = 520; s.bias = -.0004; s.normalBias = .09; s.radius = 2.4; s.autoUpdate = false;
-    this.last = v3(1e9, 0, 0);
+    this.last = v3(1e9, 0, 0); this.softness = .03; this.soft = false;
   }
   set(p) {
     this.state = p; const u = this.u, [az, el] = p.sun.map(THREE.MathUtils.degToRad); u.uZen.value.set(...p.zenith); u.uHor.value.set(...p.horizon); u.uGlow.value.set(...p.glow); u.uLit.value.set(...p.cloudLit); u.uDark.value.set(...p.cloudDark); u.uCover.value = p.cover;
@@ -38,8 +38,11 @@ if(uStars>0.&&d.y>0.){vec3 q=d*170.,i=floor(q);float h=fract(sin(dot(i,vec3(12.9
     this.du.uDisk.value.set(...p.sunColor).multiplyScalar(p.cover > .9 ? 0 : p.sunPower * (p.stars ? 9 : 14)); this.du.uStars.value = p.stars;
     this.bake.render(this.r, this.rt); const old = this.env; this.env = this.pmrem.fromEquirectangular(this.rt.texture); this.scene.environment = this.env.texture; this.scene.environmentIntensity = p.env; old?.dispose(); this.last.x = 1e9;
   }
+  /** Bayangan lembut PCSS. softness: lebar tepi per meter jarak penghalang (matahari asli sekitar .01). */
+  setSoft(v) { this.soft = !!v; this.r.shadowMap.type = v ? THREE.BasicShadowMap : THREE.PCFShadowMap; this.fitSoft(); this.sun.shadow.needsUpdate = true; }
+  fitSoft() { const s = this.sun.shadow, c = s.camera; s.radius = this.soft ? -this.softness * (c.far - c.near) / (c.right - c.left) : 2.4; }
   /** Memperluas bayangan untuk pandangan dari udara. */
-  setRange(r) { if (r === this.range) return; this.range = r; const c = this.sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.far = 260 + Math.max(260, r * 1.6); c.updateProjectionMatrix(); this.last.x = 1e9; }
+  setRange(r) { if (r === this.range) return; this.range = r; const c = this.sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.far = 260 + Math.max(260, r * 1.6); c.updateProjectionMatrix(); this.fitSoft(); this.last.x = 1e9; }
   /** Bayangan mengikuti kamera dan dikunci ke texel, hanya digambar ulang setelah kamera berpindah. */
   update(cam, time) {
     this.du.uTime.value = time; const f = v3(); cam.getWorldDirection(f); f.y = 0; f.normalize().multiplyScalar(this.range * .55); const c = v3(cam.position.x + f.x, 0, cam.position.z + f.z);

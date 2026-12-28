@@ -9,11 +9,16 @@ Biaya adalah tingkat relatif, bukan angka pasti. Ukur dengan `compare_effect` di
 | Tekstur PBR prosedural | Permukaan tampak seperti plastik polos | Rendah | `textures.js` | Ubin berulang: campur noise skala besar |
 | Noda cuaca | Bangunan tua atau luar ruang | Rendah | `surface.js` `facade` | Terlalu merata, seperti filter kotor |
 | Bayangan mengikuti kamera | Selalu, untuk luar ruang | Sedang | `atmosphere.js` | Berkedip saat bergerak: kunci ke texel |
+| Bayangan lembut (PCSS) | Bayangan benda tinggi tampak setajam bayangan benda pendek | Sedang | `softshadow.js` `softShadows` | Berbintik atau bergerigi: kecilkan `atmosphere.softness` |
+| Bayangan kontak | Benda kecil tampak melayang | Rendah–sedang | `pipeline.js` `contact` | Garis gelap mengikuti siluet: pendekkan `contactLength` |
 | Ambient occlusion | Sudut dan celah tampak mengambang | Sedang–tinggi | `pipeline.js` `ao` | Lingkaran gelap di tepi benda |
 | Langit + cahaya lingkungan | Selalu, sebelum menambah lampu | Rendah (dipanggang) | `atmosphere.js` | Bayangan hitam pekat |
 | Kabut tinggi | Butuh kedalaman atau menutup batas dunia | Rendah | `fog` | Warna beda dengan cakrawala |
 | Refleksi bidang datar | Air, lantai mengilap, jalan basah | Tinggi: scene digambar dua kali | `mirror.js` | Pantulan bergeser: tinggi bidang salah |
+| Refleksi layar (SSR) | Logam, kaca, atau lantai mengilap yang miring atau tidak di `mirror.y` | Sedang | `surface.js` `ssr` | Pantulan putus di tepi layar: wajar, memudar ke langit |
 | Permukaan basah | Hujan atau sesudahnya | Rendah + refleksi | `surface.js` `ground` | Seluruh tanah seperti cermin |
+| Cahaya tembus (subsurface) | Daun, kain, atau kulit membelakangi matahari | Rendah | `patchSurface` `subsurface` | Seperti lampu: turunkan nilainya |
+| Cahaya tepi (rim) | Tokoh atau benda gelap menyatu dengan latar | Rendah | `patchSurface` `rim` | Garis putih seperti stiker |
 | Hujan GPU | Hujan sedang turun | Rendah–sedang | `rain.js` | Garis terlalu tebal atau putih |
 | Peta cahaya lampu | Puluhan sampai ribuan lampu jalan | Rendah | `bakeLamps` | Cahaya menembus dinding |
 | Jendela menyala | Senja dan malam | Rendah | `surface.js` `facade` | Semua menyala atau seragam |
@@ -24,7 +29,7 @@ Biaya adalah tingkat relatif, bukan angka pasti. Ukur dengan `compare_effect` di
 
 ## Paket awal
 
-- **Siang cerah:** PBR, bayangan, AO, kabut tipis, ACES.
+- **Siang cerah:** PBR, bayangan lembut, bayangan kontak, AO, kabut tipis, ACES.
 - **Sore sehabis hujan:** PBR, permukaan basah + refleksi, kabut hangat, berkas cahaya, bloom kecil.
 - **Malam kota:** jendela menyala, peta cahaya lampu, refleksi, bloom, kabut.
 - **Hujan:** langit mendung, permukaan basah + refleksi, hujan, kabut tebal, saturasi turun.
@@ -32,4 +37,4 @@ Biaya adalah tingkat relatif, bukan angka pasti. Ukur dengan `compare_effect` di
 
 ## Bila FPS kurang
 
-Urutan yang biasanya paling cepat terasa: turunkan resolusi render → kecilkan atau matikan refleksi → matikan AO → kecilkan peta bayangan → kurangi segitiga di kejauhan. Teknik yang belum ada di sini: awan volumetrik, SSR, caustics, motion blur, subsurface scattering. Jangan mengaku memilikinya.
+Urutan yang biasanya paling cepat terasa: turunkan resolusi render → kecilkan atau matikan refleksi → matikan SSR dan AO → matikan bayangan lembut → kecilkan peta bayangan → kurangi segitiga di kejauhan. Teknik yang belum ada di sini: awan volumetrik, SSR, caustics, motion blur. Jangan mengaku memilikinya. `subsurface` adalah pendekatan cahaya tembus satu lapis, bukan simulasi hamburan di dalam bahan. SSR hanya memantulkan yang tampak di layar pada bingkai sebelumnya.

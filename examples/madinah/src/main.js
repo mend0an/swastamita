@@ -27,16 +27,16 @@ const PLACES = {
 };
 async function boot() {
   const say = t => { $('#status').textContent = t; return new Promise(r => setTimeout(r, 30)); };
-  const stage = window.stage = new S.Stage($('#scene'), { far: 14000, near: .25, quality: q.get('mutu') ?? (touch ? 'rendah' : 'sedang'), preset: 'pagi', auto: !q.has('mutu') }), { scene, camera, uniforms: u, renderer, atmosphere: atm } = stage;
+  const stage = window.stage = new S.Stage($('#scene'), { far: 14000, near: .25, quality: q.get('mutu') ?? (touch ? 'rendah' : 'tinggi'), preset: 'pagi', auto: !q.has('mutu') }), { scene, camera, uniforms: u, renderer, atmosphere: atm } = stage;
   await say('Menyiapkan marmer dan batu'); const { M, polos } = buatBahan(u); await say('Membangun kota'); const tanah = buatTanah(data, M, scene), kota = buatKota(data, M, scene); await say('Membangun Masjid Nabawi'); buatNabawi(data, M, scene); const payung = buatPayung(u, scene, kota.at, kota.col); await say('Membentuk pegunungan'); const jauh = buatCakrawala(medan, M, scene);
   await say('Menanam kurma'); const props = buatProps(stage, data, kota, payung, M, polos); await say('Menyambut peziarah'); const tiang = new Set(payung.titik.flatMap(t => [0, 1, -1].flatMap(i => [0, 1, -1].map(j => `${Math.round(t.x) + i},${Math.round(t.z) + j}`)))), bebas = (x, z) => props.kosong(x, z, .8) && !tiang.has(`${Math.round(x)},${Math.round(z)}`) && !S.inside(props.makam, x, z) && (S.inside(PELATARAN, x, z) || !props.dijalan(x, z, .3)), orang = stage.orang = buatOrang(stage, bebas, props.jalur);
   stage.mirror.hide.push(...tanah, ...jauh, ...orang.bayangan, ...props.armada); stage.mirror.always = c => c.position.y < 60; stage.effects.orang = { get: () => !orang.mati, set: v => orang.tampil(v) };
   const sorot = new THREE.DirectionalLight(0xffd7a0, 0); sorot.position.set(300, 160, 420); scene.add(sorot); // lampu sorot malam, memberi bentuk pada menara dan kubah
   let buka = 1; const setBuka = v => { buka = v; $('#payung').setAttribute('aria-pressed', !!v); }; $('#payung').onclick = () => setBuka(buka ? 0 : 1);
   stage.hooks.push(dt => { const b = payung.uBuka; if (b.value !== buka) { b.value += Math.sign(buka - b.value) * Math.min(Math.abs(buka - b.value), dt / 5); atm.sun.shadow.needsUpdate = true; } atm.setRange(camera.position.y > 45 ? 380 : camera.position.y > 14 ? 190 : 95); });
-  const suasana = () => { const n = u.uNight.value; M.malam(n); props.malam(n); sorot.intensity = n > .4 ? n * .55 : 0; payung.kain.emissiveIntensity = .3 * (1 - n) ** 2 + .02; orang.malam(Math.min(1, n * 1.05)); tandaiSuasana(stage); setBuka(stage.preset === 'pagi' ? 1 : 0); if (!stage.siap) payung.uBuka.value = buka; }; stage.onpreset = suasana; suasana();
+  const suasana = () => { const n = u.uNight.value; M.malam(n); props.malam(n); sorot.intensity = n > .4 ? n * .55 : 0; payung.kain.emissiveIntensity = .06 * (1 - n) ** 2 + .02; orang.malam(Math.min(1, n * 1.05)); tandaiSuasana(stage); setBuka(stage.preset === 'pagi' ? 1 : 0); if (!stage.siap) payung.uBuka.value = buka; }; stage.onpreset = suasana; suasana();
   stage.onquality = n => orang.atur({ rendah: .45, sedang: .75 }[n] ?? 1); stage.onquality(stage.quality); Object.assign(stage.views, PLACES);
-  const step = pasangJelajah(stage, PLACES, kota.col, { batas: 860, tinggi: 420, tanpa: ['wet'], isi: (x, z) => !!kota.at(x, z) || S.inside(props.makam, x, z) }); delete stage.effects.rain;
+  const step = pasangJelajah(stage, PLACES, kota.col, { batas: 860, tinggi: 420, tanpa: ['wet'], awal: 'tinggi', isi: (x, z) => !!kota.at(x, z) || S.inside(props.makam, x, z) }); delete stage.effects.rain;
   stage.setView(q.get('tempat') in PLACES ? q.get('tempat') : 'hijau'); if (q.get('suasana') in P) stage.setPreset(q.get('suasana'));
   await say('Menyalakan lampu'); await renderer.compileAsync(scene, camera); stage.render(0); stage.siap = true; $('#muat').hidden = true; $('#ui').hidden = false; stage.start(step);
 }

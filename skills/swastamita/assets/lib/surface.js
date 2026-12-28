@@ -1,7 +1,8 @@
 // Tambalan MeshStandardMaterial: cat fasad, noda cuaca, permukaan basah, genangan, lampu jalan, dan jendela menyala.
 import * as THREE from 'three';
 export function createSurfaceUniforms(noise, mirror) {
-  return { uNoise: { value: noise }, uWet: { value: 0 }, uRain: { value: 0 }, uTime: { value: 0 }, uNight: { value: 0 }, uMirror: { value: mirror?.rt.texture ?? null }, uMirrorM: { value: mirror?.matrix ?? new THREE.Matrix4() }, uMirrorOn: { value: mirror ? 1 : 0 }, uLamp: { value: null }, uLampBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uLampColor: { value: new THREE.Color(1, .62, .3) }, uLampOn: { value: 1 } };
+  return { uNoise: { value: noise }, uWet: { value: 0 }, uRain: { value: 0 }, uTime: { value: 0 }, uNight: { value: 0 }, uMirror: { value: mirror?.rt.texture ?? null }, uMirrorM: { value: mirror?.matrix ?? new THREE.Matrix4() }, uMirrorOn: { value: mirror ? 1 : 0 }, uLamp: { value: null }, uLampBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uLampColor: { value: new THREE.Color(1, .62, .3) }, uLampOn: { value: 1 },
+    uSsr: { value: null }, uSsrV: { value: new THREE.Matrix4() }, uSsrP: { value: new THREE.Matrix4() }, uSsrOn: { value: 0 }, uSubOn: { value: 1 }, uRimOn: { value: 1 }, uRimSky: { value: new THREE.Vector3(.5, .5, .5) }, uShadowSpan: { value: 519 } };
 }
 /** Peta cahaya lampu dari atas: ratusan lampu jalan dengan biaya satu pembacaan tekstur. */
 export function bakeLamps(u, lamps, { size = 1024, half = 420, radius = 11 } = {}) {
@@ -10,17 +11,42 @@ export function bakeLamps(u, lamps, { size = 1024, half = 420, radius = 11 } = {
   const b = new Uint8Array(size * size * 4); for (let i = 0; i < d.length; i++) { b[i * 4] = Math.min(255, d[i] * 150); b[i * 4 + 3] = 255; }
   const t = new THREE.DataTexture(b, size, size); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; u.uLamp.value = t; u.uLampBox.value.set(-half, -half, 2 * half, 2 * half);
 }
+// Refleksi layar (SSR): sinar ditelusuri di gambar dan kedalaman bingkai sebelumnya, jadi memakai normal, kekasaran, dan warna logam yang benar.
+const SSR = `uniform sampler2D uSsr;uniform mat4 uSsrV,uSsrP;uniform float uSsrOn;
+vec4 swSsr(vec3 w,vec3 r,float rough,float lereng){vec3 o=(uSsrV*vec4(w,1.)).xyz,d=mat3(uSsrV)*r;float k=(1.-smoothstep(.45,.7,rough))*(1.-smoothstep(.1,.6,d.z));if(k<=0.||o.z>-.05)return vec4(0.);
+vec2 sz=vec2(textureSize(uSsr,0));ivec2 hi=ivec2(sz)-1;float t0=0.,t=(.12-o.z*.006)*(1.+.24*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))),z=0.,b=0.;vec2 uv=vec2(0.);bool hit=false;
+for(int i=0;i<30;i++){vec3 q=o+d*t;if(q.z>-.05)break;vec4 c=uSsrP*vec4(q,1.);uv=c.xy/c.w*.5+.5;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)break;float s=texelFetch(uSsr,min(ivec2(uv*sz),hi),0).a;z=-q.z-s;b=.01+s*.003+lereng*s*s/(o.z*o.z);if(z>b&&z<b+.3+(t-t0)*1.3){hit=true;break;}t0=t;t*=1.24;}
+if(!hit)return vec4(0.);for(int i=0;i<5;i++){float m=(t0+t)*.5;vec3 q=o+d*m;vec4 c=uSsrP*vec4(q,1.);vec2 u=c.xy/c.w*.5+.5;float s=texelFetch(uSsr,min(ivec2(u*sz),hi),0).a,e=-q.z-s;if(e>b){t=m;uv=u;z=e;}else t0=m;}
+if(z>b+.35-o.z*.02)return vec4(0.);vec2 e=smoothstep(vec2(0.),vec2(.1),uv)*smoothstep(vec2(0.),vec2(.1),1.-uv);k*=e.x*e.y*(1.-smoothstep(25.,60.,t));
+return vec4(textureLod(uSsr,uv,clamp(log2(1.+rough*rough*sz.y*.8*t/(t-o.z)),0.,6.)).rgb,k);}`;
+// Cahaya tembus (daun, kain, kulit) dan cahaya tepi. Pendekatan murah, bukan simulasi hamburan sungguhan.
+const TEMBUS = (sub, rim) => `
+{float nv=saturate(dot(geometryNormal,geometryViewDir));vec3 rl=uRimSky*(.6+.4*inverseTransformDirection(geometryNormal,viewMatrix).y)*.5;
+#if NUM_DIR_LIGHTS>0
+vec3 sl=directionalLights[0].direction,sc=directionalLights[0].color;float sh=1.;
+#if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0
+if(receiveShadow)sh=getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowIntensity,directionalLightShadows[0].shadowBias-uSubThick/uShadowSpan,directionalLightShadows[0].shadowRadius,vDirectionalShadowCoord[0]);
+#endif
+${sub ? 'float nl=dot(geometryNormal,sl),wr=max(0.,(nl+.5)/1.5)-max(nl,0.),bk=max(-nl,0.),vw=pow(saturate(dot(geometryViewDir,-normalize(sl+geometryNormal*.35))),4.);reflectedLight.directDiffuse+=sc*sh*uSubOn*uSub.a*uSub.rgb*diffuseColor.rgb*RECIPROCAL_PI*(.45*wr+.6*bk+1.4*vw);' : ''}
+rl+=sc*sh*RECIPROCAL_PI*(.1+1.2*saturate(-dot(geometryViewDir,sl)));
+#endif
+${rim ? 'reflectedLight.directSpecular+=uRimOn*uRim*pow(1.-nv,3.2)*rl*mix(vec3(1.),diffuseColor.rgb,.5);' : ''}}`;
 /** kind: 'plain' | 'facade' | 'ground' | 'water' | 'polished' (marmer mengilap, selalu memantul) */
-export function patchSurface(material, u, kind = 'plain') {
+export function patchSurface(material, u, kind = 'plain', { subsurface = 0, subsurfaceColor = [1, .85, .6], thickness = .5, rim = 0 } = {}) {
+  const tembus = subsurface > 0 || rim > 0, own = { uSub: { value: new THREE.Vector4(...subsurfaceColor, subsurface) }, uSubThick: { value: thickness }, uRim: { value: rim } }; if (tembus) material.userData.tembus = own;
   const facade = kind === 'facade', water = kind === 'water', polished = kind === 'polished', ground = kind === 'ground' || water || polished;
   material.onBeforeCompile = s => {
-    Object.assign(s.uniforms, u);
+    Object.assign(s.uniforms, u, tembus ? own : {});
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;varying vec4 vTint;attribute vec4 aTint;').replace('#include <project_vertex>', `#include <project_vertex>
 vec4 sw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nsw=instanceMatrix*sw;\n#endif\nvW=(modelMatrix*sw).xyz;${material.userData.noTint ? 'vTint=vec4(1.,1.,1.,0.);' : 'vTint=aTint;'}`);
     let f = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vW;varying vec4 vTint;uniform sampler2D uNoise,uMirror,uLamp;uniform float uWet,uRain,uTime,uNight,uMirrorOn,uLampOn;uniform mat4 uMirrorM;uniform vec4 uLampBox;uniform vec3 uLampColor;
 float sPud=0.;vec2 sRip=vec2(0.);
 vec2 ripple(vec2 p,float t){vec2 o=vec2(0.);for(int i=0;i<2;i++){vec2 q=p*(1.6+float(i)*.9)+float(i)*7.3,c=floor(q);vec3 h=fract(sin(vec3(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3)),dot(c,vec2(419.2,371.9))))*43758.5);vec2 d=fract(q)-.3-.4*h.xy;float a=fract(t*(.9+h.z*.5)+h.z),l=length(d),w=sin((l-a*.42)*46.)*smoothstep(.09,.0,abs(l-a*.42))*(1.-a);o+=d/max(l,.001)*w;}return o;}`);
+    f = f.replace('#include <common>', `#include <common>\n${SSR}${tembus ? '\nuniform vec4 uSub;uniform float uSubThick,uRim,uSubOn,uRimOn,uShadowSpan;uniform vec3 uRimSky;' : ''}`);
+    if (tembus) f = f.replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>' + TEMBUS(subsurface > 0, rim > 0));
+    f = f.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+float lereng=min(fwidth(vViewPosition.z)*3.,1.);if(uSsrOn>0.&&material.roughness<.7${ground ? '&&uMirrorOn<.5' : ''}){vec4 sr=swSsr(vW,inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix),material.roughness,lereng);radiance=mix(radiance,sr.rgb,sr.a);}`);
     f = f.replace('#include <map_fragment>', `#include <map_fragment>
 vec3 bn=texture2D(uNoise,vW.xz*.011).rgb;
 ${facade ? `vec4 mk=texture2D(roughnessMap,vRoughnessMapUv);diffuseColor.rgb*=mix(vec3(1.),vTint.rgb,mk.r);
@@ -42,5 +68,5 @@ vec3 rf=vec3(0.);for(int i=0;i<4;i++)rf+=texture2D(uMirror,mu+vec2(0.,(float(i)-
 reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,min(rf,vec3(6.))*(.025+.975*pow(1.-nv,mix(4.2,5.,sPud)))*mix(.55,1.,sPud),w);}`);
     s.fragmentShader = f;
   };
-  material.customProgramCacheKey = () => `swastamita-${kind}-${!!material.userData.noTint}`; return material;
+  material.customProgramCacheKey = () => `swastamita-${kind}-${!!material.userData.noTint}-${subsurface > 0}-${rim > 0}`; return material;
 }

@@ -1,6 +1,6 @@
 {
   "name": "swastamita",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Skill dan server MCP untuk mempercantik scene 3D Three.js, terukur dan tidak asal tempel efek.",
   "type": "module",
@@ -11,7 +11,7 @@
     "build:kota-lama": "esbuild examples/kota-lama/src/main.js --bundle --minify --format=iife --target=es2020 --loader:.json=json --outfile=examples/kota-lama/app.js",
     "build:madinah": "esbuild examples/madinah/src/main.js --bundle --minify --format=iife --target=es2020 --loader:.json=json --outfile=examples/madinah/app.js",
     "setup": "node install.mjs",
-    "test": "node --test test/"
+    "test": "node --test test/install.test.mjs test/starter.test.mjs test/efek.test.mjs test/jelajah.test.mjs test/madinah.test.mjs test/mcp.test.mjs"
   },
   "dependencies": { "@modelcontextprotocol/sdk": "^1.0.0", "playwright-core": "^1.60.0", "zod": "^3.25.0" },
   "devDependencies": { "esbuild": "^0.28.0", "three": "^0.188.0" }
