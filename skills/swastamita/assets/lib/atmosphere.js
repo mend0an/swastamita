@@ -38,11 +38,13 @@ if(uStars>0.&&d.y>0.){vec3 q=d*170.,i=floor(q);float h=fract(sin(dot(i,vec3(12.9
     this.du.uDisk.value.set(...p.sunColor).multiplyScalar(p.cover > .9 ? 0 : p.sunPower * (p.stars ? 9 : 14)); this.du.uStars.value = p.stars;
     this.bake.render(this.r, this.rt); const old = this.env; this.env = this.pmrem.fromEquirectangular(this.rt.texture); this.scene.environment = this.env.texture; this.scene.environmentIntensity = p.env; old?.dispose(); this.last.x = 1e9;
   }
+  /** Memperluas bayangan untuk pandangan dari udara. */
+  setRange(r) { if (r === this.range) return; this.range = r; const c = this.sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.far = 260 + Math.max(260, r * 1.6); c.updateProjectionMatrix(); this.last.x = 1e9; }
   /** Bayangan mengikuti kamera dan dikunci ke texel, hanya digambar ulang setelah kamera berpindah. */
   update(cam, time) {
     this.du.uTime.value = time; const f = v3(); cam.getWorldDirection(f); f.y = 0; f.normalize().multiplyScalar(this.range * .55); const c = v3(cam.position.x + f.x, 0, cam.position.z + f.z);
     if (c.distanceTo(this.last) < this.range * .12) return; this.last.copy(c);
     const step = this.range * 2 / this.sun.shadow.mapSize.x, d = this.u.uSunDir.value, x = v3(0, 1, 0).cross(d).normalize(), y = v3().crossVectors(d, x), a = Math.round(c.dot(x) / step) * step, b = Math.round(c.dot(y) / step) * step, w = c.dot(d);
-    this.sun.target.position.set(0, 0, 0).addScaledVector(x, a).addScaledVector(y, b).addScaledVector(d, w); this.sun.position.copy(this.sun.target.position).addScaledVector(d, 260); this.sun.target.updateMatrixWorld(); this.sun.updateMatrixWorld(); this.sun.shadow.needsUpdate = true;
+    this.sun.target.position.set(0, 0, 0).addScaledVector(x, a).addScaledVector(y, b).addScaledVector(d, w); this.sun.position.copy(this.sun.target.position).addScaledVector(d, Math.max(260, this.range * 1.6)); this.sun.target.updateMatrixWorld(); this.sun.updateMatrixWorld(); this.sun.shadow.needsUpdate = true;
   }
 }

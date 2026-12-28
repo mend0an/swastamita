@@ -1,11 +1,6 @@
 // Fasad per petak (satu jendela/pintu per tekstur), digambar ke kanvas warna, tinggi, dan topeng.
 import * as THREE from 'three';
-import { canvasPBR, patchSurface, rng } from '../../../skills/swastamita/assets/lib/index.js';
-function pad(w, h) {
-  const C = [0, 1, 2].map(() => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }), [c, d, m] = C.map(x => x.getContext('2d', { willReadFrequently: true }));
-  const shape = (g, x, y, W, H, arch) => { g.beginPath(); if (arch) { const r = Math.min(arch, H), k = W / 2; g.moveTo(x, y + H); g.lineTo(x, y + r); g.ellipse(x + k, y + r, k, r, 0, Math.PI, 0); g.lineTo(x + W, y + H); } else g.rect(x, y, W, H); g.closePath(); };
-  return { w, h, C, c, d, m, box(x, y, W, H, { color, up, paint = 0, rough = .8, glass = 0, arch = 0 } = {}) { if (color) { shape(c, x, y, W, H, arch); c.fillStyle = color; c.fill(); } if (up !== undefined) { shape(d, x, y, W, H, arch); d.fillStyle = `rgb(${up},${up},${up})`; d.fill(); } shape(m, x, y, W, H, arch); m.fillStyle = `rgb(${paint * 255},${rough * 255},${glass * 255})`; m.fill(); }, shade(x, y, W, H, a, arch = 0, down = true) { c.save(); shape(c, x, y, W, H, arch); c.clip(); const g = down ? c.createLinearGradient(0, y, 0, y + H) : c.createLinearGradient(x, 0, x + W, 0); g.addColorStop(0, `rgba(10,8,6,${a})`); g.addColorStop(1, 'rgba(10,8,6,0)'); c.fillStyle = g; c.fillRect(x, y, W, H); c.restore(); } };
-}
+import { canvasPBR, facadePad as pad, patchSurface, rng } from '../../../skills/swastamita/assets/lib/index.js';
 function ground(p, wall, r) {
   const { w, h } = p; p.box(0, 0, w, h, { color: '#e9e5db', up: 128, paint: 1, rough: .9 });
   if (wall === 'bata') { p.box(0, 0, w, h, { color: '#8f8378', up: 112, paint: 0, rough: .95 }); const bh = h / 56, bw = w / 13; for (let y = 0; y < 56; y++) for (let x = -1; x < 14; x++) { const k = 120 + r() * 60; p.box((x + (y % 2) * .5) * bw + 1, y * bh + 1, bw - 2, bh - 2, { color: `rgb(${k + 22},${k * .52 + 8},${k * .4})`, up: 124 + r() * 12, paint: .25, rough: .9 }); } }

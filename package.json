@@ -7,7 +7,9 @@
   "license": "MIT",
   "engines": { "node": ">=20" },
   "scripts": {
-    "build": "esbuild examples/kota-lama/src/main.js --bundle --minify --format=iife --target=es2020 --loader:.json=json --outfile=examples/kota-lama/app.js",
+    "build": "npm run build:kota-lama && npm run build:madinah",
+    "build:kota-lama": "esbuild examples/kota-lama/src/main.js --bundle --minify --format=iife --target=es2020 --loader:.json=json --outfile=examples/kota-lama/app.js",
+    "build:madinah": "esbuild examples/madinah/src/main.js --bundle --minify --format=iife --target=es2020 --loader:.json=json --outfile=examples/madinah/app.js",
     "setup": "node install.mjs",
     "test": "node --test test/"
   },

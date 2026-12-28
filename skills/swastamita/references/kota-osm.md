@@ -6,7 +6,7 @@
    curl --data-urlencode data@kueri.txt https://overpass-api.de/api/interpreter -o osm.json
    ```
 2. Ringkas: `node scripts/osm-to-scene.mjs osm.json kota.json --center -6.9682,110.4275 --radius 500`
-3. Hasil dalam meter: X timur, Z selatan. `buildings[{ p, a, l, h, k, n }]` = denah datar, luas, lantai, tinggi, jenis, nama. Juga `roads, water, parks, trees, rail`.
+3. Hasil dalam meter: X timur, Z selatan. `buildings[{ p, a, l, h, k, n }]` = denah datar, luas, lantai, tinggi, jenis, nama. Juga `roads, water, parks, trees, rail, areas` (alun-alun dan area pejalan kaki). Bangunan bisa punya `e` (nama Inggris), `m` (man_made, misalnya menara), dan `t` (tourism).
 
 ## Yang sering salah
 

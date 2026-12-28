@@ -10,7 +10,11 @@ Skill untuk Claude Code, Codex, dan Antigravity yang membantu agen mempercantik 
 |---|---|---|
 | ![Blenduk malam](docs/blenduk-malam.jpg) | ![Jalan Letjen Suprapto saat hujan](docs/suprapto-hujan.jpg) | ![Refleksi Stasiun Tawang](docs/polder-senja.jpg) |
 
-Keempat gambar berasal dari contoh [Jelajah Kota Lama Semarang](examples/kota-lama).
+Keempat gambar di atas berasal dari contoh [Jelajah Kota Lama Semarang](examples/kota-lama). Dua gambar berikut dari [Jelajah Madinah](examples/madinah), dengan Masjid Nabawi, payung pelataran yang bisa dilipat, dan 2.600 orang.
+
+| Senja | Malam |
+|---|---|
+| ![Kubah Hijau saat senja](docs/madinah-senja.jpg) | ![Pelataran Masjid Nabawi malam](docs/madinah-malam.jpg) |
 
 ## Pasang
 
@@ -41,13 +45,13 @@ Pemasang mencari agen yang ada, menyalin skill, dan mendaftarkan server MCP. Kon
 
 - **Skill** (`skills/swastamita`): alur kerja, panduan memilih teknik, dan modul Three.js siap pakai: tekstur PBR prosedural, instancing, bayangan, ambient occlusion, kabut, permukaan basah, refleksi, hujan, bloom, ACES, dan color grading.
 - **Server MCP** (`mcp`): `inspect_scene`, `capture_scene`, `measure_scene`, `compare_effect`. Berjalan lokal dengan Chrome tanpa jendela, dan tidak mengirim data ke mana pun.
-- **Contoh** (`examples/kota-lama`): buka `index.html` langsung di Chrome atau Edge, tanpa server.
+- **Contoh** (`examples/kota-lama` dan `examples/madinah`): buka `index.html` langsung di Chrome atau Edge, tanpa server.
 
 ## Kembangkan
 
 ```
 npm ci
-npm run build    # examples/kota-lama/src menjadi app.js
+npm run build    # src tiap contoh menjadi app.js
 npm test
 ```
 
@@ -58,7 +62,8 @@ Uji grafis membuka Chrome dan memakai GPU, jadi jalankan di komputer dengan akse
 - Hanya Three.js dengan `WebGLRenderer`. WebGPU belum didukung.
 - Belum ada awan volumetrik, SSR, caustics, dan motion blur.
 - Di contoh Kota Lama, denah, jalan, dan sebagian pohon dari OpenStreetMap. Tinggi bangunan, fasad, warna, dan letak lampu sebagian besar perkiraan. Rumah di luar radius 520 m hanya latar.
+- Di contoh Madinah, denah bangunan, jalan, serta letak dan tinggi menara dari OpenStreetMap, dan gunung dari data ketinggian. Tinggi hotel, fasad, letak payung, kubah geser, dan orang adalah perkiraan. Bagian dalam masjid tidak dimodelkan. Bangunan di luar radius 900 m hanya latar.
 
 ## Lisensi
 
-Kode: [MIT](LICENSE). Data peta di `examples/kota-lama/data` dan yang tertanam di `app.js`: © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0. Three.js: MIT.
+Kode: [MIT](LICENSE). Data peta di `examples/*/data` dan yang tertanam di `app.js`: © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0. Ketinggian Madinah (`medan.json`): [Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Three.js: MIT.

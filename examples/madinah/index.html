@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jelajah Madinah</title>
+<style>
+:root{--kertas:#f4eee1;--tinta:#231c17;--bata:#2f7d57;--panel:rgba(17,30,25,.86);font:15px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--kertas)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#101a16;overscroll-behavior:none}[hidden]{display:none!important}
+#scene{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#scene:active{cursor:grabbing}
+#tirai{position:fixed;inset:0;background:#08100d;opacity:0;pointer-events:none;transition:opacity .24s}#tirai.gelap{opacity:1}
+#muat{position:fixed;inset:0;display:grid;place-content:center;justify-items:start;gap:.3rem;padding:2rem;background:#101a16}
+h1,#nama{font-family:Georgia,"Times New Roman",serif;font-weight:400;margin:0;line-height:1.15;text-wrap:balance}h1{font-size:clamp(1.8rem,5vw,3rem)}#status{margin:0;max-width:34rem;color:#d3c6b2}
+#info{position:fixed;left:max(20px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));max-width:23rem;text-shadow:0 1px 10px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.6);pointer-events:none}#nama{font-size:1.75rem}#teks{margin:.35rem 0 0}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--panel);display:grid;gap:8px}
+.baris{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none}.baris::-webkit-scrollbar{display:none}.dorong{margin-left:auto}
+button,select,summary{font:inherit;color:inherit;background:transparent;border:1px solid rgba(244,238,225,.34);border-radius:4px;min-height:40px;padding:0 13px;white-space:nowrap;cursor:pointer}select option{color:#231c17}
+button:hover,summary:hover,select:hover{border-color:var(--kertas)}button[aria-pressed=true]{background:var(--kertas);color:var(--tinta);border-color:var(--kertas)}:focus-visible{outline:3px solid #f0b35c;outline-offset:2px}
+summary{display:flex;align-items:center;list-style:none}summary::-webkit-details-marker{display:none}details[open] summary{border-color:var(--kertas)}
+#efek{position:fixed;right:16px;bottom:124px;background:var(--panel);border-radius:6px;padding:10px 16px;display:grid}#efek label{display:flex;gap:10px;align-items:center;min-height:32px;cursor:pointer}#efek input{width:17px;height:17px;accent-color:var(--bata)}
+#bantuan{position:fixed;right:18px;top:18px;margin:0;text-align:right;font-size:.86rem;text-shadow:0 1px 8px #000,0 0 2px #000;pointer-events:none}
+#kredit{font-size:.8rem;color:#e4dac8;white-space:nowrap}#kredit a{color:inherit}#tampil{display:none;position:fixed;right:14px;bottom:14px;background:var(--panel)}
+.bersih #info,.bersih #bar,.bersih #bantuan{display:none}.bersih #tampil{display:block;opacity:.35}.bersih #tampil:hover,.bersih #tampil:focus{opacity:1}
+@media(max-width:760px){#bantuan{display:none}#nama{font-size:1.4rem}#info{right:20px}#teks{font-size:.92rem}button,select,summary{min-height:44px}}
+@media(prefers-reduced-motion:reduce){#tirai{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Pemandangan 3D Madinah dan Masjid Nabawi"></canvas><div id="tirai"></div>
+<main id="muat"><h1>Jelajah Madinah</h1><p id="status" role="status">Memuat</p></main>
+<div id="ui" hidden>
+  <section id="info" aria-live="polite" hidden><h2 id="nama"></h2><p id="teks"></p></section>
+  <p id="bantuan">Klik layar untuk menoleh dengan mouse, Esc untuk melepas<br>WASD jalan, Shift lari, F terbang, gulir untuk zoom<br>1 sampai 8 pindah tempat, H sembunyikan menu</p>
+  <div id="bar">
+    <nav class="baris" id="tempat" aria-label="Tempat"></nav>
+    <div class="baris">
+      <button data-suasana="subuh">Subuh</button><button data-suasana="pagi">Pagi</button><button data-suasana="senja">Senja</button><button data-suasana="malam">Malam</button><button id="payung" aria-pressed="true">Payung</button>
+      <button id="tur" aria-pressed="false" class="dorong">Tur otomatis</button><button id="sembunyi">Sembunyikan menu</button>
+      <details><summary>Efek</summary><div id="efek"></div></details>
+      <select id="mutu" aria-label="Mutu grafis"><option value="auto">Mutu otomatis</option><option value="rendah">Rendah</option><option value="sedang">Sedang</option><option value="tinggi">Tinggi</option><option value="ultra">Ultra</option></select>
+      <span id="kredit">Peta © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">kontributor OpenStreetMap</a>, ketinggian <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a></span>
+    </div>
+  </div>
+  <button id="tampil">Tampilkan menu</button>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

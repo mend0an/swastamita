@@ -17,7 +17,7 @@ stage.start(dt => { /* gerak */ });
 - `stage.mirror.always = kamera => boolean`: refleksi tetap digambar saat kering, misalnya di dekat kolam.
 
 ## Permukaan
-`patchSurface(material, stage.uniforms, jenis)` untuk `MeshStandardMaterial`. Jenis: `plain`, `facade`, `ground`, `water`.
+`patchSurface(material, stage.uniforms, jenis)` untuk `MeshStandardMaterial`. Jenis: `plain`, `facade`, `ground`, `water`, `polished` (marmer mengilap yang selalu memantul).
 - Geometri butuh atribut `aTint` (rgb cat + angka acak). `MeshBuilder` membuatnya. Untuk geometri biasa: `material.userData.noTint = true` sebelum ditambal.
 - `ground` dan `water` harus datar di `y = stage.mirror.y` (bawaan 0).
 - `facade` membaca topeng dari `roughnessMap`: R cat, G kekasaran, B kaca. Buat dengan `canvasPBR(warna, tinggi, topeng)`.

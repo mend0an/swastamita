@@ -2,17 +2,12 @@
 import * as THREE from 'three';
 import * as S from '../../../skills/swastamita/assets/lib/index.js';
 import { BAY } from './facades.js';
-const { pairs, outward, sweep, hipRoof, cap, inside } = S;
+const { Colliders, pairs, outward, sweep, hipRoof, cap, inside } = S;
 const PAINT = [[.95, .93, .87], [.93, .89, .78], [.9, .82, .64], [.86, .84, .8], [.92, .78, .62], [.78, .82, .78], [.97, .96, .93], [.84, .74, .62]], ROOF = [[1, .92, .86], [.86, .74, .68], [.72, .68, .66], [1.05, .82, .7]];
 export const LANDMARK = { blenduk: 1418750680, marba: 340412397, jiwasraya: 342907139, spiegel: 346130942, tawang: 23960262, galeri: 343507705 };
 /** Satu bidang dinding per jendela, supaya jendela menyala dan warnanya bisa berbeda-beda. */
 export function wall(b, a, c, y0, y1, key, tint, r, bay = BAY) {
   const [, , l] = outward(a, c), n = Math.max(1, Math.round(l / bay)); for (let i = 0; i < n; i++) { const p = i / n, q = (i + 1) / n, A = [a[0] + (c[0] - a[0]) * p, a[1] + (c[1] - a[1]) * p], C = [a[0] + (c[0] - a[0]) * q, a[1] + (c[1] - a[1]) * q], k = typeof key === 'function' ? key(i, n) : key; b(k).quad([C[0], y0, C[1]], [A[0], y0, A[1]], [A[0], y1, A[1]], [C[0], y1, C[1]], undefined, [...tint, r()]); }
-}
-export class Colliders {
-  constructor() { this.m = new Map(); this.s = 8; }
-  add(ring) { ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4) + 1; const e = [a, b], done = new Set(); for (let k = 0; k <= n; k++) { const key = `${Math.floor((a[0] + (b[0] - a[0]) * k / n) / this.s)},${Math.floor((a[1] + (b[1] - a[1]) * k / n) / this.s)}`; if (!done.has(key)) { done.add(key); (this.m.get(key) ?? this.m.set(key, []).get(key)).push(e); } } }); }
-  push(p, R = .4) { for (let it = 0; it < 3; it++) { const cx = Math.floor(p.x / this.s), cz = Math.floor(p.z / this.s); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [a, b] of this.m.get(`${cx + i},${cz + j}`) ?? []) { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((p.x - a[0]) * dx + (p.z - a[1]) * dz) / (dx * dx + dz * dz))), x = p.x - a[0] - dx * t, z = p.z - a[1] - dz * t, d = Math.hypot(x, z); if (d < R && d > 1e-4) { p.x += x / d * (R - d); p.z += z / d * (R - d); } } } }
 }
 export function buildCity(data, mats, parent) {
   const grid = new S.ChunkGrid(110), col = new Colliders(), list = data.buildings.map(b => ({ ...b, ring: pairs(b.p) })), cells = new Map(), CS = 20;
