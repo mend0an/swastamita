@@ -1,9 +1,9 @@
 ---
 name: swastamita
-description: Mempercantik scene 3D Three.js/WebGL (game, kota, lanskap, produk, digital twin) dengan teknik rendering yang dipilih sesuai suasana lalu diukur FPS-nya. Gunakan saat pengguna minta scene 3D dibuat lebih realistis, sinematik, bagus, atau tidak seperti kotak polos; saat menyebut PBR, bayangan, contact shadow, soft shadow, ambient occlusion, subsurface, rim light, refleksi, SSR, genangan, hujan, kabut, god rays, bloom, tone mapping, atau color grading; atau saat ingin membuat kota 3D dari OpenStreetMap. Use for making Three.js/WebGL scenes look realistic or cinematic, with measured GPU cost. Bukan untuk UI 2D, grafik data, atau render Blender/Unity/Unreal.
+description: Mempercantik scene 3D Three.js/WebGL (game, kota, lanskap, produk, digital twin) dengan teknik rendering yang dipilih sesuai suasana lalu diukur FPS-nya. Gunakan saat pengguna minta scene 3D dibuat lebih realistis, sinematik, bagus, atau tidak seperti kotak polos; saat menyebut PBR, bayangan, contact shadow, soft shadow, ambient occlusion, subsurface, rim light, refleksi, SSR, genangan, hujan, kabut, god rays, bloom, tone mapping, color grading, texture/normal/shadow mapping, sky dome, planar reflection, parallax, alpha cutout, camera projection, light baking, depth of field, sprite animation, atau skeletal animation; atau saat ingin membuat kota 3D dari OpenStreetMap. Use for making Three.js/WebGL scenes look realistic or cinematic, with measured GPU cost. Bukan untuk UI 2D, grafik data, atau render Blender/Unity/Unreal.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Swastamita
@@ -36,7 +36,7 @@ Baca [references/kota-osm.md](references/kota-osm.md) bila tempatnya sungguhan. 
 ## Periksa sebelum selesai
 
 - Skala benar: mata manusia 1,6–1,7 m, lantai 3,2–4,2 m, pintu 2,1–3 m.
-- Benda menapak tanah: ada bayangan dan tidak ada yang melayang atau tenggelam.
+- Benda menapak tanah: ada bayangan dan tidak ada yang melayang atau tenggelam. Kaki orang yang berjalan tidak meluncur.
 - Tidak ada ubin tekstur yang jelas berulang, sambungan, atau permukaan berkedip (z-fighting).
 - Warna kabut sama dengan warna cakrawala.
 - Putih tidak gosong dan bayangan tidak hitam pekat. Bloom hanya pada sumber cahaya.

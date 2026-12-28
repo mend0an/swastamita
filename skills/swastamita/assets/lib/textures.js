@@ -56,9 +56,9 @@ export function noiseTexture(size = 256, seed = 21) {
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const u = x / size, v = y / size, i = (y * size + x) * 4; d[i] = tileFbm(u, v, 4, 5, seed) * 255; d[i + 1] = tileFbm(u, v, 12, 4, seed + 1) * 255; d[i + 2] = tileNoise(u, v, 64, seed + 2) * 255; d[i + 3] = 255; }
   return dataTexture(d, size, size);
 }
-/** Dari kanvas: warna, tinggi (abu-abu), dan topeng (R cat, G kekasaran, B kaca). */
+/** Dari kanvas: warna, tinggi (abu-abu), dan topeng (R cat, G kekasaran, B kaca). Tinggi ikut disimpan di alfa roughnessMap untuk parallax. */
 export function canvasPBR(color, height, mask, strength = 5) {
   const w = color.width, h = color.height, g = c => c.getContext('2d').getImageData(0, 0, w, h).data, flip = s => { const o = new Uint8Array(s.length), r = w * 4; for (let y = 0; y < h; y++) o.set(s.subarray(y * r, y * r + r), (h - 1 - y) * r); return o; };
-  const hd = flip(g(height)), H = new Float32Array(w * h); for (let i = 0; i < H.length; i++) H[i] = hd[i * 4] / 255;
-  return { map: dataTexture(flip(g(color)), w, h, { srgb: true }), normalMap: dataTexture(normalFromHeight(H, w, h, strength), w, h), roughnessMap: dataTexture(flip(g(mask)), w, h) };
+  const hd = flip(g(height)), tinggi = m => { for (let i = 0; i < m.length; i += 4) m[i + 3] = hd[i]; return m; }, H = new Float32Array(w * h); for (let i = 0; i < H.length; i++) H[i] = hd[i * 4] / 255;
+  return { map: dataTexture(flip(g(color)), w, h, { srgb: true }), normalMap: dataTexture(normalFromHeight(H, w, h, strength), w, h), roughnessMap: dataTexture(tinggi(flip(g(mask))), w, h) };
 }

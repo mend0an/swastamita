@@ -47,7 +47,7 @@ Pemasang mencari agen yang ada, menyalin skill, dan mendaftarkan server MCP. Kon
 
 ## Isi
 
-- **Skill** (`skills/swastamita`): alur kerja, panduan memilih teknik, dan modul Three.js siap pakai: tekstur PBR prosedural, instancing, bayangan lembut (PCSS), bayangan kontak, ambient occlusion, cahaya tembus dan cahaya tepi, kabut, permukaan basah, refleksi bidang datar dan refleksi layar (SSR), hujan, bloom, ACES, dan color grading.
+- **Skill** (`skills/swastamita`): alur kerja, panduan memilih teknik, dan modul Three.js siap pakai: tekstur PBR prosedural, instancing, bayangan lembut (PCSS), bayangan kontak, ambient occlusion, cahaya tembus dan cahaya tepi, kabut, permukaan basah, refleksi bidang datar dan refleksi layar (SSR), hujan, parallax, proyeksi kamera, alpha cutout, light baking, animasi sprite, animasi rangka untuk kerumunan, depth of field, bloom, ACES, dan color grading.
 - **Server MCP** (`mcp`): `inspect_scene`, `capture_scene`, `measure_scene`, `compare_effect`. Berjalan lokal dengan Chrome tanpa jendela, dan tidak mengirim data ke mana pun.
 - **Contoh** (`examples/kota-lama` dan `examples/madinah`): buka `index.html` langsung di Chrome atau Edge, tanpa server.
 
@@ -66,6 +66,7 @@ Uji grafis membuka Chrome dan memakai GPU, jadi jalankan di komputer dengan akse
 - Hanya Three.js dengan `WebGLRenderer`. WebGPU belum didukung.
 - Belum ada awan volumetrik, caustics, dan motion blur.
 - SSR hanya memantulkan yang tampak di layar. Cahaya tembus adalah pendekatan satu lapis, bukan simulasi hamburan.
+- Light baking menyimpan cahaya langit dan satu pantulan matahari perkiraan, bukan path tracing.
 - Di contoh Kota Lama, denah, jalan, dan sebagian pohon dari OpenStreetMap. Tinggi bangunan, fasad, warna, dan letak lampu sebagian besar perkiraan. Rumah di luar radius 520 m hanya latar.
 - Di contoh Madinah, denah bangunan, jalan, serta letak dan tinggi menara dari OpenStreetMap, dan gunung dari data ketinggian. Tinggi hotel, fasad, letak payung, kubah geser, dan orang adalah perkiraan. Bagian dalam masjid tidak dimodelkan. Bangunan di luar radius 900 m hanya latar.
 
